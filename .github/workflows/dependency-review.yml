@@ -1,0 +1,29 @@
+name: dependency-review-reachability
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Review dependency metadata without checking out PR code
+        id: review
+        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294
+        with:
+          show-openssf-scorecard: false
+      - name: Observe documented output
+        if: always()
+        env:
+          DEPENDENCY_CHANGES: ${{ steps.review.outputs.dependency-changes }}
+        shell: bash
+        run: |
+          if [[ "$DEPENDENCY_CHANGES" == "GH_R248_CANARY" ]]; then
+            echo "GH_R248_OUTPUT_REPLACED"
+          else
+            echo "GH_R248_OUTPUT_NOT_REPLACED"
+            printf '%s' "$DEPENDENCY_CHANGES" | sha256sum
+          fi
